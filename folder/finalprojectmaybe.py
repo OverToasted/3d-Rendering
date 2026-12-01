@@ -40,6 +40,17 @@ def CircToEu(u):
     return VectorOut
 #converts a vector in circular coordinates to a vector in standard euclidian coordinates
 
+def DiffForImg(theta):
+    global CrossX
+    global CrossY
+    global d
+    global CamPoint
+    global Diff
+    global c
+    RotCross = v.scalarmult(c,v.add(v.scalarmult(m.cos(theta),CrossX),v.scalarmult(m.sin(theta),CrossY)))
+    return v.mag(v.subtract(Diff,v.add(v.scalarmult(d,CamPoint),RotCross)))    
+#Used to find the vector that corresponds to the right x and y later in image drawing
+#that probably makes no sense but this is hard to explain
     
 def UpdateCamPoint():
     global CamPoint
@@ -69,6 +80,9 @@ def UpdateImage():
     global CamPoint
     global CrossX
     global CrossY
+    global Diff
+    global d
+    global c
     turt.hideturtle()
     screen.reset()
     turt.hideturtle()
@@ -88,59 +102,47 @@ def UpdateImage():
             
             PointVect = v.vector(tuple(linelist))
             Diff = v.subtract(CamPos,PointVect)
-            Cross = v.add(CrossX,CrossY)
-            d = 1
-            x = 0
-            y = 0
             theta = 0
             
-            for iteration in range(1,10):
-                difference1 = v.mag(Diff) - v.mag(v.add(v.scalarmult(d,CamPoint),v.scalarmult(m.sqrt(v.mag(Diff)**2 - d**2),Cross))) 
-                if difference1 == 0:
-                    break
-                if difference1 < 0:
-                    d += difference1/iteration
-                elif difference1 > 0:
-                    d += -difference1/iteration
-            #print(str(difference1) +' '+'hi')
-                    
-            for iteration in range(1,10):
-                #print(iteration)
-                #print(x)
-            
-                if iteration == 1:
-                    RotCross = v.add(v.scalarmult(m.cos(theta),CrossX),v.scalarmult(m.sin(theta),CrossY))
-                    difference2 = v.mag(v.subtract(Diff,v.add(v.scalarmult(d,CamPoint),RotCross))) 
-                    theta2 = theta + m.pi/6
-                    RotCross = v.add(v.scalarmult(m.cos(theta2),CrossX),v.scalarmult(m.sin(theta2),CrossY))
-                    difference3 = v.mag(v.subtract(Diff,v.add(v.scalarmult(d,CamPoint),RotCross))) 
-                if iteration > 1:
-                    theta3 = theta2
-                    theta2 += (theta2-theta)/(abs(theta2-theta)) * difference3/(iteration*m.pi)
-                    theta = theta3
-                    RotCross = v.add(v.scalarmult(m.cos(theta),CrossX),v.scalarmult(m.sin(theta),CrossY))
-                    difference2 = v.mag(v.subtract(Diff,v.add(v.scalarmult(d,CamPoint),RotCross)))
-                    RotCross = v.add(v.scalarmult(m.cos(theta2),CrossX),v.scalarmult(m.sin(theta2),CrossY))
-                    difference3 = v.mag(v.subtract(Diff,v.add(v.scalarmult(d,CamPoint),RotCross)))
-              
-                if difference3 - difference2 < 0:
-                    theta += (theta2-theta)/(abs(theta2-theta)) * difference3/(iteration*m.pi)
+            if v.angle(Diff,CamPoint) > m.pi/2:
+                print('meow')
                 
-                if difference3 - difference2 > 0:
-                    theta += -(theta2-theta)/(abs(theta2-theta)) * difference3/(iteration*m.pi)
-                    
-            if index1 == 0:
-                turt.up()
-                #turt.stamp()
-                turt.goto(x,y)
             else:
-                turt.down()
-                #turt.stamp()
-                turt.goto(x,y)
+    
+                d = v.mag(Diff)*m.cos(v.angle(Diff,CamPoint))
+                c = m.sqrt(v.mag(Diff)**2 - d**2)
+                
+                diff = DiffForImg(theta)
+
+                theta1 = 2*m.asin(diff/(2*c))
+                print(DiffForImg(theta+theta1))
+                print(DiffForImg(theta-theta1))
+                if DiffForImg(theta+theta1) == 0:
+
+                    theta += theta1
+                    diff = 0
+                elif DiffForImg(theta-theta1) == 0:
+                    theta += -theta1
+                    diff = 0
+
+            
+                #print(difference2)
+                #print('theta' +' '+str(theta))
+                #print('theta2' +' ' + str(theta2))
+                x = c * m.cos(theta)
+                y = c * m.sin(theta)
+                if index1 == 0:
+                    turt.up()
+                    #turt.stamp()
+                    turt.goto(x,y)
+                else:
+                    turt.down()
+                    #turt.stamp()
+                    turt.goto(x,y)
                 
 
-            #turt.goto(2*v.vectdist(CamPos,linelist)*m.cos(v.angle(CamPoint,linelist))*m.tan(CamFOVSide),2*v.vectdist(CamPos,linelist)*m.cos(v.angle(CamPoint,linelist))*m.tan(CamFOVVertical)
-            screen.update()
+                #turt.goto(2*v.vectdist(CamPos,linelist)*m.cos(v.angle(CamPoint,linelist))*m.tan(CamFOVSide),2*v.vectdist(CamPos,linelist)*m.cos(v.angle(CamPoint,linelist))*m.tan(CamFOVVertical)
+                screen.update()
             
         
 UpdateImage()
