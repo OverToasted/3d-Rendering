@@ -28,9 +28,9 @@ CrossCam = v.vector(0,0,0,'row')
 #vector pointing perpendicular to CamPoint
 CamFOVSide = m.pi/4
 CamFOVVertical = m.pi/6
-CamXSensitivity = 1
+CamXSensitivity = 10
 #how fast the camera moves horizontally
-CamYSensitivity = 1
+CamYSensitivity = 10
 #hot fast the camera moves vertically
 
 
@@ -80,6 +80,7 @@ def UpdateImage():
             Cross = v.add(CrossX,CrossY)
             d = 1
             x = 0
+            y = 0
             for iteration in range(1,10):
                 difference1 = v.mag(Diff) - v.mag(v.add(v.scalarmult(d,CamPoint),v.scalarmult(m.sqrt(v.mag(Diff)**2 - d**2),Cross))) 
                 if difference1 == 0:
@@ -93,24 +94,8 @@ def UpdateImage():
                 #print(iteration)
                 #print(x)
         
-                difference2 = v.mag(v.subtract(Diff,v.add(v.scalarmult(d,CamPoint),v.add(v.scalarmult(x,CrossX),v.scalarmult(m.sqrt(difference1**2-x**2),CrossY))))) 
-                if difference2 == 0:
-                    break
-                if iteration == 1:
-                    x += difference1/2
-                    difference3 = v.mag(v.subtract(Diff,v.add(v.scalarmult(d,CamPoint),v.add(v.scalarmult(x,CrossX),v.scalarmult(m.sqrt(difference1**2-x**2),CrossY))))) 
-                    x = 0
-                    difference4 = difference2 - difference3
-                    x += difference4/iteration
-                else:
-                    x += difference4/iteration
-                    difference3 = v.mag(v.subtract(Diff,v.add(v.scalarmult(d,CamPoint),v.add(v.scalarmult(x,CrossX),v.scalarmult(m.sqrt(difference1**2-x**2),CrossY))))) 
-                    x += -difference4/iteration
-                    difference4 = difference2 - difference3
-                    x += difference4/iteration
-            y = m.sqrt(difference1**2 - x**2)
-            
-            if index1 == 0:
+                difference2 = v.mag(v.subtract(Diff,v.add(v.scalarmult(d,CamPoint),v.add(v.scalarmult(x,CrossX),v.scalarmult(y,CrossY))))) 
+                if index1 == 0:
                 turt.up()
                 #turt.stamp()
                 turt.goto(x,y)
