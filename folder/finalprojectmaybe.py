@@ -1,8 +1,7 @@
 import math as m
-import tkinter as tk
 import Vectors as v
-from pynput import keyboard
 import turtle as tt
+
 
 turt = tt.Turtle()
 turt.hideturtle()
@@ -11,13 +10,6 @@ turt.speed(0)
 turt.up()
 
 
-    
-#root = tk.Tk()
-#root.title('thingy')
-#root.geometry('620x480')
-#Def Angles(v):  
-    #ang = vector(0,0,0)
-    #for
 CamPos = v.vector(0,0,0,'row')
 CamAng = v.vector(0,m.pi/2,'row')
 #spherical coordinates for a unit vector
@@ -25,8 +17,9 @@ CamPoint = v.vector(0,0,0,'row')
 #unit vector where cam points
 CrossCam = v.vector(0,0,0,'row')
 #vector pointing perpendicular to CamPoint
-CamFOVSide = m.pi/4
+CamFOVSide = m.pi/6
 CamFOVVertical = m.pi/6
+#FOV for horizontal and vertical
 CamXSensitivity = 30
 #how fast the camera moves horizontally
 CamYSensitivity = 30
@@ -47,7 +40,6 @@ def DiffForImg(t):
 
 
 def UpdateImage():
-    print('start')
     global CamPos
     global CamAng
     global CamPoint
@@ -96,9 +88,7 @@ def UpdateImage():
             #print('Diff+' + str(DiffForImg(theta1)))
             #print('Diff-' + str(DiffForImg(-theta1)))
             #print('c' +str(c))
-            #print(v.angle(CrossY,CamPoint))
-            #print(v.angle(CrossX,CamPoint))
-            #print(CamPoint.comp)
+
             if DiffForImg(theta1) <= 0.1:
                 theta = theta1
                 diff = 0
@@ -106,14 +96,9 @@ def UpdateImage():
                 theta = -theta1
                 diff = 0
         
-            
-            #print(difference2)
-            #print('theta' +' '+str(theta))
-            #print('theta2' +' ' + str(theta2))
+        
             x = c * m.cos(theta)
             y = c * m.sin(theta)
-            print(x)
-            print(y)
             screen.setworldcoordinates(-d*m.tan(CamFOVSide),-d*m.tan(CamFOVVertical),d*m.tan(CamFOVSide),d*m.tan(CamFOVVertical))
             if index1 == 0:
                 turt.up()
@@ -127,7 +112,10 @@ def UpdateImage():
 
             #turt.goto(2*v.vectdist(CamPos,linelist)*m.cos(v.angle(CamPoint,linelist))*m.tan(CamFOVSide),2*v.vectdist(CamPos,linelist)*m.cos(v.angle(CamPoint,linelist))*m.tan(CamFOVVertical)
             screen.update()
-            
+            #really hard to explain but basically it finds out where to draw points by projecting them
+            #onto a plane then solving for the theta value that match with the already known vectors
+            #and then it plugs that in to get x and y
+            #that probably makes no sense but my brain hurts idk how to explain better lol
             
 UpdateImage()
 
