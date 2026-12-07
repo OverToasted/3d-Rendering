@@ -110,7 +110,7 @@ class matrix:
                       
 
 def mag(v):
-    #print(v)
+    #print(v.comp)
     sumand = 0
     for index, i in enumerate(v.comp):
         if index != len(v.comp)-1:
@@ -125,10 +125,10 @@ def dot(v,u):
     list2 = []
     if v.length == u.length:
         if v.pose == u.pose and v.pose == 'row':
-            for i in range(v.length):
+            for i in range(v.length+1):
                 if v.__dict__.get('e' + str(i)) != None:
                     sumand += v.__dict__['e' + str(i)] * u.__dict__['e' + str(i)]
-                return sumand
+            return sumand
         if v.pose == u.pose and v.pose == 'column':
             for i in range(v.length):
                 list1 = []
